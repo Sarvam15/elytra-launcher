@@ -1,0 +1,726 @@
+@import "tailwindcss";
+@import "./tokens.css";
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    font-size: 16px;
+    line-height: var(--leading-body);
+    background-color: #06070A;
+    color: var(--ink-primary);
+    scroll-behavior: auto;
+    overflow-x: clip;
+  }
+
+  body {
+    min-height: 100vh;
+    background-color: #06070A;
+    color: var(--ink-primary);
+    overflow-x: clip;
+  }
+
+  /* Accessible high-visibility focus ring */
+  :focus-visible {
+    outline: 2px solid #A3E635;
+    outline-offset: 3px;
+  }
+}
+
+html.has-custom-cursor,
+html.has-custom-cursor * {
+  cursor: none !important;
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+}
+
+/* Cinematic obsidian pill CTA with directional lime-emerald glow (Reference 1) */
+.cta-obsidian-pill {
+  background:
+    radial-gradient(120% 140% at 18% 50%, rgba(163, 230, 53, 0.34) 0%, rgba(16, 185, 129, 0.14) 38%, rgba(12, 14, 20, 0.92) 78%),
+    #0B0D13;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    0 14px 36px -10px rgba(0, 0, 0, 0.85);
+}
+
+.cta-obsidian-pill:hover {
+  border-color: rgba(163, 230, 53, 0.6);
+  background:
+    radial-gradient(120% 140% at 22% 50%, rgba(163, 230, 53, 0.46) 0%, rgba(16, 185, 129, 0.22) 44%, rgba(15, 18, 26, 0.95) 82%),
+    #0F121A;
+}
+
+/* Sculpted Liquid-Glass Emerald Crystal CTA (Refractive Facets, Specular Bevel & Click Shockwave) */
+.cta-emerald-gem {
+  position: relative;
+  overflow: hidden;
+  color: #ECFDF5;
+  text-shadow: 0 1px 4px rgba(2, 44, 34, 0.92);
+  border: 1px solid rgba(110, 231, 183, 0.72);
+  background:
+    /* Angled cut-emerald crystal prism facets layered over translucent LiquidGL refraction */
+    linear-gradient(
+      118deg,
+      rgba(236, 253, 245, 0.26) 0%,
+      rgba(163, 230, 53, 0.14) 19%,
+      transparent 19.5%,
+      transparent 54%,
+      rgba(2, 44, 34, 0.24) 54.5%,
+      rgba(6, 78, 59, 0.36) 100%
+    ),
+    linear-gradient(
+      244deg,
+      rgba(110, 231, 183, 0.24) 0%,
+      rgba(52, 211, 153, 0.1) 28%,
+      transparent 28.5%,
+      transparent 66%,
+      rgba(2, 44, 34, 0.22) 66.5%,
+      rgba(4, 47, 46, 0.34) 100%
+    ),
+    /* Top specular crown gleam + translucent emerald aura */
+    linear-gradient(180deg, rgba(167, 243, 208, 0.22) 0%, rgba(16, 185, 129, 0.14) 48%, rgba(2, 44, 34, 0.42) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(236, 253, 245, 0.94),
+    inset 1px 0 0 rgba(167, 243, 208, 0.58),
+    inset -1px 0 0 rgba(16, 185, 129, 0.34),
+    inset 0 -3px 0 rgba(2, 44, 34, 0.78),
+    0 0 0 1px rgba(2, 44, 34, 0.85),
+    0 0 0 4px rgba(16, 185, 129, 0.14),
+    0 14px 36px -6px rgba(16, 185, 129, 0.52);
+  transition:
+    transform 130ms cubic-bezier(0.22, 1, 0.36, 1),
+    filter 220ms ease,
+    border-color 220ms ease,
+    box-shadow 220ms ease;
+}
+
+.cta-emerald-gem::before {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border-radius: inherit;
+  border: 1px solid rgba(167, 243, 208, 0.34);
+  border-top-color: rgba(236, 253, 245, 0.68);
+  pointer-events: none;
+  z-index: 4;
+}
+
+.cta-emerald-gem::after {
+  content: "";
+  position: absolute;
+  inset: -45% auto -45% -65%;
+  width: 58%;
+  background: linear-gradient(
+    105deg,
+    transparent 18%,
+    rgba(236, 253, 245, 0.68) 48%,
+    rgba(163, 230, 53, 0.58) 54%,
+    transparent 82%
+  );
+  transform: translate3d(-120%, 0, 0) skewX(-20deg);
+  pointer-events: none;
+  z-index: 5;
+  opacity: 0;
+  transition:
+    transform 640ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 200ms ease;
+}
+
+.cta-emerald-gem:hover:not(:disabled) {
+  transform: translateY(-2px) scale(1.014);
+  border-color: rgba(167, 243, 208, 0.96);
+  filter: brightness(1.09) saturate(1.16);
+  box-shadow:
+    inset 0 1px 0 #FFFFFF,
+    inset 1px 0 0 rgba(209, 250, 229, 0.78),
+    inset -1px 0 0 rgba(167, 243, 208, 0.45),
+    inset 0 -3px 0 rgba(2, 44, 34, 0.8),
+    0 0 0 1px rgba(6, 78, 59, 0.95),
+    0 0 0 5px rgba(163, 230, 53, 0.24),
+    0 20px 44px -6px rgba(16, 185, 129, 0.78);
+}
+
+.cta-emerald-gem:hover:not(:disabled)::after {
+  opacity: 1;
+  transform: translate3d(390%, 0, 0) skewX(-20deg);
+}
+
+.cta-emerald-gem:active:not(:disabled),
+.cta-emerald-gem[data-pressed="true"]:not(:disabled) {
+  transform: translateY(2px) scale(0.975);
+  box-shadow:
+    inset 0 2px 6px rgba(2, 44, 34, 0.85),
+    inset 0 -1px 0 rgba(167, 243, 208, 0.55),
+    0 0 0 1px rgba(2, 44, 34, 0.9),
+    0 0 0 6px rgba(52, 211, 153, 0.28),
+    0 6px 18px -6px rgba(16, 185, 129, 0.55);
+}
+
+.cta-emerald-gem:disabled {
+  filter: saturate(0.55) brightness(0.75);
+  box-shadow:
+    inset 0 1px 0 rgba(236, 253, 245, 0.25),
+    inset 0 -2px 0 #022C22;
+}
+
+@keyframes emeraldClickPulse {
+  0% {
+    opacity: 0.78;
+    transform: scale(0.85);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.45);
+  }
+}
+
+.cta-emerald-pulse-ring {
+  animation: emeraldClickPulse 460ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Tactile Micro-Noise Dither Overlay (breaks flat digital surfaces) */
+.dither-grain {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 0);
+  background-size: 4px 4px;
+}
+
+/* Pixel-Crisp Voxel Bevel Edge */
+.voxel-bevel {
+  box-shadow:
+    inset 0 1px 0 0 var(--bevel-light),
+    inset 1px 0 0 0 rgba(255, 255, 255, 0.14),
+    inset 0 -2px 0 0 var(--bevel-shadow),
+    inset -1px 0 0 0 rgba(0, 0, 0, 0.35),
+    var(--shadow-soft);
+}
+
+/* Liquid Glass Optical Refraction Surface (Hero Nav & Hotbar Dock) */
+.liquid-glass {
+  background: linear-gradient(
+    180deg,
+    rgba(24, 29, 44, 0.78) 0%,
+    rgba(12, 15, 24, 0.86) 100%
+  );
+  backdrop-filter: blur(18px) saturate(1.55);
+  -webkit-backdrop-filter: blur(18px) saturate(1.55);
+  border: 1px solid rgba(248, 250, 252, 0.14);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.22),
+    inset 0 -1px 0 0 rgba(56, 189, 248, 0.12),
+    0 20px 50px -12px rgba(0, 0, 0, 0.75);
+}
+
+.liquid-glass-lens {
+  filter: url(#liquid-glass-refract);
+}
+
+/* Enchanting Table Glint Shader Sweep (synchronous cadence) */
+@keyframes enchantSweep {
+  0% {
+    transform: translate3d(-110%, -110%, 0) rotate(24deg);
+  }
+  62%,
+  100% {
+    transform: translate3d(135%, 135%, 0) rotate(24deg);
+  }
+}
+
+.enchant-glint {
+  position: relative;
+  overflow: hidden;
+}
+
+.enchant-glint::after {
+  content: "";
+  position: absolute;
+  inset: -40%;
+  z-index: 20;
+  background: linear-gradient(
+    105deg,
+    transparent 35%,
+    rgba(192, 132, 252, 0.2) 45%,
+    rgba(56, 189, 248, 0.28) 49%,
+    rgba(224, 242, 254, 0.24) 51%,
+    rgba(192, 132, 252, 0.2) 55%,
+    transparent 65%
+  );
+  pointer-events: none;
+  opacity: 0;
+  will-change: transform, opacity;
+  transition: opacity 260ms ease;
+}
+
+.enchant-glint[data-enchanted="true"]::after {
+  opacity: 0.58;
+  animation: enchantSweep 3.2s ease-in-out infinite;
+}
+
+.enchant-glint:hover::after,
+.enchant-glint[data-enchanted="true"]:hover::after {
+  opacity: 0.95;
+  animation: enchantSweep 3.2s ease-in-out infinite;
+}
+
+/* Ambient Cloud X-Axis Drift (GPU Transform Only) */
+@keyframes cloudDriftSlow {
+  0% {
+    transform: translate3d(-4%, 0, 0);
+  }
+  50% {
+    transform: translate3d(4%, 0, 0);
+  }
+  100% {
+    transform: translate3d(-4%, 0, 0);
+  }
+}
+
+@keyframes cloudDriftMid {
+  0% {
+    transform: translate3d(3%, 0, 0);
+  }
+  50% {
+    transform: translate3d(-5%, 0, 0);
+  }
+  100% {
+    transform: translate3d(3%, 0, 0);
+  }
+}
+
+.animate-cloud-slow {
+  animation: cloudDriftSlow 32s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-cloud-mid {
+  animation: cloudDriftMid 24s ease-in-out infinite;
+  will-change: transform;
+}
+
+/* Nether Lava Flow (Low-opacity animated molten magma inside benchmark cards) */
+@keyframes lavaDrift {
+  0% {
+    background-position: 0% 25%;
+  }
+  50% {
+    background-position: 100% 75%;
+  }
+  100% {
+    background-position: 0% 25%;
+  }
+}
+
+.nether-lava-flow {
+  background-image: linear-gradient(
+    125deg,
+    rgba(124, 45, 18, 0.45),
+    rgba(234, 88, 12, 0.55),
+    rgba(250, 204, 21, 0.35),
+    rgba(153, 27, 27, 0.45)
+  );
+  background-size: 220% 220%;
+  background-position: 0% 25%;
+  opacity: 0.14;
+  pointer-events: none;
+  animation: lavaDrift 14s ease-in-out infinite;
+}
+
+/* Burning Rim Ember (Featured benchmark card heat edge + rising sparks) */
+@keyframes emberFlicker {
+  0%,
+  100% {
+    border-color: rgba(249, 115, 22, 0.52);
+    box-shadow:
+      inset 0 1px 0 rgba(251, 146, 60, 0.32),
+      inset 0 0 24px -10px rgba(239, 68, 68, 0.34),
+      0 0 24px -8px rgba(249, 115, 22, 0.42),
+      0 18px 44px -14px rgba(239, 68, 68, 0.32);
+  }
+  35% {
+    border-color: rgba(239, 68, 68, 0.65);
+    box-shadow:
+      inset 0 1px 0 rgba(253, 186, 116, 0.4),
+      inset 0 0 30px -8px rgba(249, 115, 22, 0.42),
+      0 0 30px -6px rgba(239, 68, 68, 0.5),
+      0 20px 48px -12px rgba(249, 115, 22, 0.38);
+  }
+  70% {
+    border-color: rgba(251, 146, 60, 0.58);
+    box-shadow:
+      inset 0 1px 0 rgba(251, 146, 60, 0.35),
+      inset 0 0 26px -9px rgba(249, 115, 22, 0.36),
+      0 0 26px -7px rgba(249, 115, 22, 0.45),
+      0 18px 44px -14px rgba(239, 68, 68, 0.34);
+  }
+}
+
+@keyframes emberSparkRise {
+  0% {
+    transform: translate3d(0, 12%, 0);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.75;
+  }
+  75% {
+    opacity: 0.45;
+  }
+  100% {
+    transform: translate3d(0, -28%, 0);
+    opacity: 0;
+  }
+}
+
+.burning-card-rim {
+  position: relative;
+  border: 1px solid rgba(249, 115, 22, 0.52);
+  animation: emberFlicker 3.6s ease-in-out infinite;
+}
+
+.burning-card-rim::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(
+    180deg,
+    rgba(249, 115, 22, 0.08) 0%,
+    transparent 35%,
+    rgba(239, 68, 68, 0.12) 100%
+  );
+  pointer-events: none;
+  z-index: 1;
+}
+
+.burning-card-rim::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background-image:
+    radial-gradient(2px 2px at 14% 88%, rgba(251, 191, 36, 0.9), transparent),
+    radial-gradient(1.5px 1.5px at 32% 76%, rgba(249, 115, 22, 0.9), transparent),
+    radial-gradient(2px 2px at 56% 92%, rgba(239, 68, 68, 0.85), transparent),
+    radial-gradient(1.5px 1.5px at 78% 82%, rgba(251, 146, 60, 0.9), transparent),
+    radial-gradient(2px 2px at 90% 89%, rgba(253, 224, 71, 0.8), transparent);
+  background-repeat: no-repeat;
+  pointer-events: none;
+  z-index: 2;
+  will-change: transform, opacity;
+  animation: emberSparkRise 3.2s ease-out infinite;
+}
+
+/* Reduced Transparency & Reduced Motion Compliance (Apple Design Foundation) */
+@media (prefers-reduced-transparency: reduce) {
+  .liquid-glass {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background: var(--surface-elevated-2);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-cloud-slow,
+  .animate-cloud-mid,
+  .nether-lava-flow,
+  .burning-card-rim,
+  .burning-card-rim::after,
+  .enchant-glint:hover::after,
+  .enchant-glint[data-enchanted="true"]::after {
+    animation: none !important;
+    opacity: 0 !important;
+  }
+
+  .cta-emerald-gem::after {
+    transition: none !important;
+    display: none;
+  }
+}
+
+/* ================================================================
+   ORANO-INSPIRED MENU MORPH, SPLIT-GHOST HOVER & TELEMETRY WAVE
+   ================================================================ */
+.orano-menu-trigger {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  min-width: 126px;
+  height: 44px;
+  padding: 0 18px;
+  cursor: pointer;
+  user-select: none;
+  white-space: nowrap;
+}
+
+.orano-menu-trigger .orano-label-open {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 300;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: #e2e8f0;
+  transition: transform 0.3s ease-in-out, opacity 0.3s ease-in-out;
+}
+
+.orano-menu-trigger .orano-label-close {
+  position: absolute;
+  left: 16px;
+  font-size: 11px;
+  font-weight: 300;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: #f8fafc;
+  opacity: 0;
+  transform: translateX(10px);
+  pointer-events: none;
+  transition: transform 0.3s ease-in-out, opacity 0.3s ease-in-out;
+}
+
+.orano-menu-trigger .orano-bars {
+  position: relative;
+  width: 26px;
+  height: 14px;
+  shrink: 0;
+}
+
+.orano-menu-trigger .orano-bar {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 1px;
+  background-color: #f8fafc;
+  transform-origin: right center;
+  transition: transform 0.32s cubic-bezier(0.75, 0, 0.25, 1), opacity 0.28s ease-in-out;
+  will-change: transform, opacity;
+}
+
+.orano-menu-trigger .orano-bar-1 {
+  top: 1px;
+  transform: scaleX(0.68);
+  transition-delay: 0.16s;
+}
+
+.orano-menu-trigger .orano-bar-2 {
+  top: 6px;
+  transform: scaleX(1);
+  transition-delay: 0.1s;
+}
+
+.orano-menu-trigger .orano-bar-3 {
+  top: 11px;
+  transform: scaleX(0.68);
+  transition-delay: 0.16s;
+}
+
+/* Stem line + 45/135deg cross strokes revealed on active */
+.orano-menu-trigger .orano-bar-4 {
+  top: 6px;
+  left: -4px;
+  width: 10px;
+  transform-origin: right center;
+  transform: scaleX(0);
+  opacity: 0;
+}
+
+.orano-menu-trigger .orano-bar-5,
+.orano-menu-trigger .orano-bar-6 {
+  top: 6px;
+  left: 8px;
+  width: 14px;
+  transform-origin: center center;
+  opacity: 0;
+  transform: rotate(0deg) scaleX(0.4);
+}
+
+.orano-menu-trigger:hover .orano-bar-1,
+.orano-menu-trigger:hover .orano-bar-3 {
+  transform: scaleX(1);
+}
+
+.orano-menu-trigger.is-active .orano-label-open {
+  opacity: 0;
+  transform: translateX(-36px);
+}
+
+.orano-menu-trigger.is-active .orano-label-close {
+  opacity: 1;
+  transform: translateX(0);
+  transition-delay: 0.38s;
+}
+
+.orano-menu-trigger.is-active .orano-bar-1 {
+  transform: translateX(-48px) scaleX(1.7);
+  opacity: 0;
+  transition-delay: 0s;
+}
+
+.orano-menu-trigger.is-active .orano-bar-2 {
+  transform: translateX(-28px) scaleX(0.1);
+  opacity: 0;
+  transition-delay: 0.05s;
+}
+
+.orano-menu-trigger.is-active .orano-bar-3 {
+  transform: translateX(-48px) scaleX(1.7);
+  opacity: 0;
+  transition-delay: 0.1s;
+}
+
+.orano-menu-trigger.is-active .orano-bar-4 {
+  opacity: 0.72;
+  transform: scaleX(1);
+  transition-delay: 0.24s;
+}
+
+.orano-menu-trigger.is-active .orano-bar-5 {
+  opacity: 1;
+  transform: rotate(45deg) scaleX(1);
+  transition-delay: 0.32s;
+}
+
+.orano-menu-trigger.is-active .orano-bar-6 {
+  opacity: 1;
+  transform: rotate(135deg) scaleX(1);
+  transition-delay: 0.4s;
+}
+
+@keyframes oranoBlockPulse {
+  0%,
+  100% {
+    opacity: 0.14;
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    opacity: 0.42;
+    transform: translate3d(6px, 0, 0);
+  }
+}
+
+.orano-glitch-block {
+  animation: oranoBlockPulse 5.2s steps(2, end) infinite;
+  will-change: transform, opacity;
+}
+
+.orano-nav-link .orano-ghost {
+  transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+}
+
+.orano-nav-link:hover .orano-ghost-top {
+  transform: translate3d(4px, -1px, 0);
+  opacity: 0.65;
+}
+
+.orano-nav-link:hover .orano-ghost-bottom {
+  transform: translate3d(-4px, 1px, 0);
+  opacity: 0.5;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .orano-glitch-block {
+    animation: none !important;
+  }
+  .orano-menu-trigger *,
+  .orano-nav-link * {
+    transition: none !important;
+  }
+}
+
+/* ================================================================
+   TRANSITIONS.DEV — STREAMING TEXT & MATRIX DOT LOADER
+   ================================================================ */
+:root {
+  --stream-gap: 48ms;
+  --stream-fade: 340ms;
+  --stream-blur: 1px;
+  --stream-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --matrix-cycle: 1200ms;
+  --matrix-base: rgba(203, 213, 225, 0.28);
+  --matrix-active: #a3e635;
+  --matrix-ease: ease-in-out;
+}
+
+.t-stream-w {
+  display: inline;
+  opacity: 0;
+  filter: blur(var(--stream-blur));
+  transition:
+    opacity var(--stream-fade) var(--stream-ease),
+    filter var(--stream-fade) var(--stream-ease);
+}
+
+.t-stream-w.is-in {
+  opacity: 1;
+  filter: blur(0);
+}
+
+.t-matrix {
+  display: inline-grid;
+  grid-template-columns: repeat(4, var(--matrix-dot, 2px));
+  grid-auto-rows: var(--matrix-dot, 2px);
+  gap: var(--matrix-gap, 2px);
+  vertical-align: middle;
+}
+
+.t-matrix i {
+  display: block;
+  background-color: var(--matrix-base);
+  animation: t-matrix-pulse var(--matrix-cycle) var(--matrix-ease) infinite;
+  animation-delay: calc(var(--d, 0) * 1ms);
+}
+
+.t-matrix i.is-gap {
+  visibility: hidden;
+  animation: none;
+}
+
+@keyframes t-matrix-pulse {
+  0%,
+  45%,
+  100% {
+    background-color: var(--matrix-base);
+  }
+  15% {
+    background-color: var(--matrix-active);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .t-stream-w {
+    transition: none !important;
+    filter: none !important;
+    opacity: 1 !important;
+  }
+  .t-matrix i {
+    animation: none !important;
+  }
+  .orano-crest-spin-3d {
+    animation: none !important;
+    transform: rotateY(22deg) !important;
+  }
+}
+
+@keyframes oranoCrestSpin3d {
+  0% {
+    transform: rotateY(0deg);
+  }
+  100% {
+    transform: rotateY(360deg);
+  }
+}
+
+.orano-crest-spin-3d {
+  transform-style: preserve-3d;
+  animation: oranoCrestSpin3d 10.5s linear infinite;
+  will-change: transform;
+}

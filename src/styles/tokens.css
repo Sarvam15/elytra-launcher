@@ -1,0 +1,98 @@
+/* ==========================================================================
+   ELYTRA LAUNCHER — CENTRALIZED DESIGN TOKEN CONTRACT (AGENT 01)
+   Enforces: UI Design Rulebook (20 Rules), Web Design Rulebook, Apple Glassy UI
+   ========================================================================== */
+
+:root {
+  /* Core Surfaces (Dark Mode Lift Elevation - Rule 19) */
+  --surface-obsidian: #090A0F;
+  --surface-elevated-1: #10131C;
+  --surface-elevated-2: #161B28;
+  --surface-elevated-3: #1E2536;
+  --surface-glass: rgba(16, 19, 28, 0.72);
+  --surface-glass-strong: rgba(14, 17, 25, 0.88);
+
+  /* Biome Elevation Atmospheric Stops */
+  --biome-sky-zenith: #0B192C;
+  --biome-sky-horizon: #15314B;
+  --biome-overworld-bg: #0B1218;
+  --biome-redstone-bg: #120B0D;
+  --biome-end-bg: #0B0812;
+
+  /* Semantic Minecraft Material & Biome Accents (Rule 04: 1 primary per screen) */
+  --accent-emerald: #10B981;
+  --accent-emerald-bright: #34D399;
+  --accent-emerald-deep: #059669;
+  --accent-diamond: #38BDF8;
+  --accent-diamond-deep: #0284C7;
+  --accent-amethyst: #A855F7;
+  --accent-amethyst-bright: #C084FC;
+  --accent-gold: #F59E0B;
+  --accent-redstone: #EF4444;
+
+  /* High-Contrast Typography Ink (Rule 09: >= 4.5:1 WCAG AA) */
+  --ink-primary: #F8FAFC;
+  --ink-secondary: #CBD5E1;
+  --ink-muted: #94A3B8;
+  --ink-on-emerald: #041B11;
+  --ink-on-gold: #1C1002;
+
+  /* Hairlines & Tactile Pixel Bevels (Rule 11 & 12) */
+  --hairline-subtle: rgba(248, 250, 252, 0.10);
+  --hairline-strong: rgba(248, 250, 252, 0.20);
+  --bevel-light: rgba(255, 255, 255, 0.26);
+  --bevel-shadow: rgba(0, 0, 0, 0.55);
+  --shadow-soft: 0 18px 44px -12px rgba(0, 0, 0, 0.62);
+  --shadow-elevated: 0 28px 64px -16px rgba(0, 0, 0, 0.78);
+
+  /* Typography Scale & Rhythm (Rule 05, 06, 07) */
+  --font-display: 'Unbounded', 'Space Grotesk', sans-serif;
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', sans-serif;
+  --font-mono: 'Space Grotesk', 'Plus Jakarta Sans', sans-serif;
+  --text-body-min: 1rem;       /* 16px strict minimum */
+  --leading-body: 1.55;
+  --measure-prose: 66ch;
+
+  /* 4px Spacing Grid (Rule 03) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-20: 80px;
+  --space-24: 96px;
+
+  /* Concentric Border Radii (Rule 10: R_inner = R_outer - padding) */
+  --radius-voxel: 4px;
+  --radius-micro: 6px;
+  --radius-sm: 8px;
+  --radius-inner: 12px;
+  --radius-card: 16px;
+  --radius-outer: 24px;
+  --radius-shell: 20px;
+
+  /* Touch Targets (Rule 14) */
+  --target-min: 44px;
+
+  /* Motion Timing & Springs */
+  --spring-snappy: cubic-bezier(0.22, 1, 0.36, 1);
+  --spring-tactile: cubic-bezier(0.34, 1.4, 0.64, 1);
+  --duration-press: 90ms;
+  --duration-ui: 220ms;
+  --duration-reveal: 520ms;
+
+  /* Z-Index Layering Stack */
+  --z-backdrop: 0;
+  --z-clouds-far: 5;
+  --z-section-content: 10;
+  --z-clouds-mid: 20;
+  --z-clouds-near: 35;
+  --z-chrome-xp: 50;
+  --z-header: 60;
+  --z-hotbar: 70;
+  --z-cursor: 90;
+}
