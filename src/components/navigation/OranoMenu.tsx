@@ -388,48 +388,115 @@ export const OranoMenuOverlay: FC<OranoMenuOverlayProps> = ({
       };
 
       // Prebuild staggered horizontal bars per row once per transition (0 runtime allocations)
+      interface BarSpec {
+        u: number;
+        wPx: number;
+        jitter: number;
+        phase: number;
+        speed: number;
+        wSpeed: number;
+        driftAmp: number;
+      }
       interface RowBarSpec {
         rowY: number;
         rowStagger: number;
-        bars: Array<{ u: number; wPx: number; jitter: number }>;
+        rowPhase: number;
+        bars: BarSpec[];
       }
       const rowSpecs: RowBarSpec[] = [];
       for (let r = 0; r < rows; r += 1) {
-        const bars: Array<{ u: number; wPx: number; jitter: number }> = [];
+        const bars: BarSpec[] = [];
         let cursor = 0;
         let idx = 0;
         while (cursor < 1.0) {
           const rnd = hash(r, idx);
           const barW = 24 + rnd * 82;
           const stepU = barW / bandWidth;
-          bars.push({ u: cursor, wPx: barW + 1, jitter: hash(idx + 31, r) });
-          cursor += stepU * 0.88;
+          const pSeed = hash(idx + 57, r + 13);
+          const isEdge = cursor < 0.24 || cursor > 0.68;
+          bars.push({
+            u: cursor,
+            wPx: barW + 1,
+            jitter: hash(idx + 31, r),
+            phase: pSeed * Math.PI * 2,
+            speed: 5.5 + hash(r + 7, idx + 19) * 8.5,
+            wSpeed: 4.0 + hash(idx + 41, r + 29) * 7.0,
+            driftAmp: isEdge ? 14 + pSeed * 28 : 4 + pSeed * 10,
+          });
+          cursor += stepU * 0.86;
           idx += 1;
         }
         rowSpecs.push({
           rowY: r * rowHeight,
           rowStagger: (hash(r, 991) - 0.5) * 0.14,
+          rowPhase: r * 0.42 + hash(r, 773) * 1.8,
           bars,
         });
       }
 
+      // Detached 2D kinetic glitch particles: diagonal voxel sparks, thin scanline tears, and fractured blocks
+      const particleCount = 124;
+      const particles = Array.from({ length: particleCount }, (_, i) => {
+        const s1 = hash(i + 11, 203);
+        const s2 = hash(i + 71, 419);
+        const s3 = hash(i + 131, 617);
+        const s4 = hash(i + 179, 829);
+        const isLead = i % 2 === 0;
+        const kind = i % 7 === 0 ? 'slash' : i % 3 === 0 ? 'voxel' : 'bar';
+        return {
+          y: Math.floor(s1 * rows) * rowHeight + (s2 - 0.5) * 14,
+          h:
+            kind === 'slash'
+              ? 2 + Math.floor(s4 * 2)
+              : kind === 'voxel'
+                ? 6 + Math.floor(s3 * 9)
+                : Math.max(5, Math.floor(rowHeight * (0.35 + s3 * 0.6))),
+          w:
+            kind === 'slash'
+              ? 64 + s2 * 140
+              : kind === 'voxel'
+                ? 6 + Math.floor(s2 * 10)
+                : isLead
+                  ? 14 + s2 * 46
+                  : 18 + s3 * 58,
+          leadDist: isLead ? 16 + s3 * 165 : 12 + s2 * 145,
+          // Diagonal vertical drift velocity (upward or downward away from the row)
+          velY: (s4 - 0.5) * (kind === 'voxel' ? 140 : 68),
+          speed: 0.75 + s2 * 1.7,
+          phase: s1 * Math.PI * 2,
+          jitter: hash(i + 211, 907),
+          isLead,
+          kind,
+          hasChroma: i % 5 === 0,
+        };
+      });
+
       // Elytra palette: electric white-lavender/lime leading sparks -> vivid amethyst -> Nether purple -> deep obsidian
-      const paletteFor = (u: number, jitter: number): string => {
+      const paletteFor = (u: number, jitter: number, alphaMul = 1): string => {
+        const a = (base: number) => (base * alphaMul).toFixed(2);
         if (u < 0.14) {
-          if (jitter > 0.88) return 'rgba(163, 230, 53, 0.94)'; // rare Hero emerald-lime spark
-          if (jitter > 0.72) return 'rgba(56, 189, 248, 0.9)'; // subtle sky accent
-          return jitter > 0.35 ? 'rgba(245, 208, 254, 0.96)' : 'rgba(232, 121, 249, 0.94)';
+          if (jitter > 0.84) return `rgba(163, 230, 53, ${a(0.96)})`; // Hero emerald-lime spark
+          if (jitter > 0.68) return `rgba(56, 189, 248, ${a(0.92)})`; // subtle sky accent
+          return jitter > 0.34
+            ? `rgba(245, 208, 254, ${a(0.96)})`
+            : `rgba(232, 121, 249, ${a(0.94)})`;
         }
         if (u < 0.36) {
-          return jitter > 0.45 ? 'rgba(192, 132, 252, 0.92)' : 'rgba(168, 85, 247, 0.9)';
+          return jitter > 0.45
+            ? `rgba(192, 132, 252, ${a(0.93)})`
+            : `rgba(168, 85, 247, ${a(0.91)})`;
         }
         if (u < 0.62) {
-          return jitter > 0.5 ? 'rgba(126, 34, 206, 0.88)' : 'rgba(88, 28, 135, 0.86)';
+          return jitter > 0.5
+            ? `rgba(126, 34, 206, ${a(0.89)})`
+            : `rgba(88, 28, 135, ${a(0.87)})`;
         }
         if (u < 0.84) {
-          return jitter > 0.4 ? 'rgba(49, 46, 129, 0.82)' : 'rgba(30, 27, 75, 0.82)';
+          return jitter > 0.4
+            ? `rgba(49, 46, 129, ${a(0.82)})`
+            : `rgba(30, 27, 75, ${a(0.82)})`;
         }
-        return 'rgba(10, 13, 28, 0.68)';
+        return `rgba(10, 13, 28, ${a(0.68)})`;
       };
 
       // Orano-paced sweep (980ms enter / 900ms exit) with easeInOutSine and ZERO dead-zone lead-in
@@ -438,8 +505,12 @@ export const OranoMenuOverlay: FC<OranoMenuOverlayProps> = ({
       const bandFraction = bandWidth / w;
 
       if (mode === 'enter') {
+        root.style.backdropFilter = 'none';
+        root.style.setProperty('-webkit-backdrop-filter', 'none');
         gsap.set(root, { opacity: 1, visibility: 'visible', pointerEvents: 'auto', clipPath: 'inset(0 0 0 100%)' });
       } else {
+        root.style.backdropFilter = 'none';
+        root.style.setProperty('-webkit-backdrop-filter', 'none');
         gsap.set(root, { opacity: 1, visibility: 'visible', pointerEvents: 'none', clipPath: 'inset(0 0 0 0%)' });
       }
 
@@ -448,6 +519,11 @@ export const OranoMenuOverlay: FC<OranoMenuOverlayProps> = ({
 
       const paintAtProgress = (rawT: number) => {
         const eased = easeInOutSine(rawT);
+        const tSec = elapsedMs * 0.001;
+        // Quantized glitch step clock (~14 Hz) makes edge blocks shimmer/flicker like live telemetry
+        const step = Math.floor(tSec * 14);
+        // Smooth energy envelope keeps particles calm on frame 0/end and dynamic mid-sweep
+        const midEnergy = Math.sin(rawT * Math.PI);
 
         // Zero dead-zone: enter starts exactly where (enterStart + 0.08) === 1.00 (100% -> 0% on frame 1);
         // exit starts exactly where (exitStart + bandFraction * 0.56) === 0.00 (0% -> 100% on frame 1)
@@ -471,23 +547,118 @@ export const OranoMenuOverlay: FC<OranoMenuOverlayProps> = ({
 
         for (let r = 0; r < rowSpecs.length; r += 1) {
           const spec = rowSpecs[r];
-          const rowFrontX = (frontRatio + spec.rowStagger) * w;
+          // Travelling sine ripple animates adjacent row fronts organically while crossing
+          const rowWave = Math.sin(tSec * 6.2 + spec.rowPhase) * 0.02 * (0.35 + 0.65 * midEnergy);
+          const rowFrontX = (frontRatio + spec.rowStagger + rowWave) * w;
 
           for (let b = 0; b < spec.bars.length; b += 1) {
             const bar = spec.bars[b];
+            const isEdge = bar.u < 0.24 || bar.u > 0.68;
+
+            // Organic per-bar horizontal glide + breathing width
+            const slideX =
+              Math.sin(tSec * bar.speed + bar.phase) * bar.driftAmp * (0.4 + 0.6 * midEnergy);
+            const wScale = isEdge
+              ? 0.8 + 0.36 * Math.sin(tSec * bar.wSpeed + bar.phase)
+              : 0.95 + 0.12 * Math.sin(tSec * bar.wSpeed + bar.phase);
+            const drawW = bar.wPx * wScale;
+
+            // Dynamic flicker along leading/trailing edges for Orano-style glitch vitality
+            const flicker = isEdge ? hash(r * 13 + step, b * 29 + step) : 0.5;
+            if (bar.u > 0.72 && (bar.jitter < 0.22 || flicker < 0.24)) continue;
+
             const distFromFront = bar.u * bandWidth;
             const bx =
               mode === 'enter'
-                ? rowFrontX + distFromFront
-                : rowFrontX + bandWidth - distFromFront - bar.wPx;
+                ? rowFrontX + distFromFront + slideX
+                : rowFrontX + bandWidth - distFromFront - drawW - slideX;
 
-            if (bx + bar.wPx < 0 || bx > w) continue;
+            if (bx + drawW < 0 || bx > w) continue;
 
-            // Thin random gaps near edges replicate Orano's organic glitch-bar trailing edge
-            if (bar.u > 0.72 && bar.jitter < 0.28) continue;
+            const dynamicJitter = isEdge
+              ? (bar.jitter + flicker * 0.42) % 1
+              : bar.jitter;
+            const alphaMul = isEdge
+              ? 0.78 + 0.22 * (0.5 + 0.5 * Math.sin(tSec * 12 + bar.phase))
+              : 1;
 
-            ctx.fillStyle = paletteFor(bar.u, bar.jitter);
-            ctx.fillRect(bx, spec.rowY, bar.wPx, rowHeight + 0.5);
+            // Vertical glitch hop on active edge blocks so rows tear vertically as well as horizontally
+            const hopSeed = isEdge ? hash(r * 19 + step, b * 37 + step) : 0.5;
+            const yHop =
+              isEdge && hopSeed > 0.74
+                ? Math.round((hash(b + step, r * 11) - 0.5) * 2) * (rowHeight * 0.55)
+                : 0;
+            const drawY = spec.rowY + yHop;
+
+            // RGB chromatic glitch echo on sporadic bright leading blocks
+            if (bar.u < 0.16 && hopSeed > 0.84 && midEnergy > 0.15) {
+              const splitX = mode === 'enter' ? -8 : 8;
+              const splitY = (flicker - 0.5) * 10;
+              ctx.fillStyle = `rgba(56, 189, 248, ${(0.5 * midEnergy).toFixed(2)})`;
+              ctx.fillRect(bx + splitX, drawY + splitY, drawW * 0.92, Math.max(4, rowHeight * 0.45));
+              ctx.fillStyle = `rgba(232, 121, 249, ${(0.45 * midEnergy).toFixed(2)})`;
+              ctx.fillRect(bx - splitX * 0.6, drawY - splitY * 0.6, drawW * 0.85, Math.max(4, rowHeight * 0.35));
+            }
+
+            ctx.fillStyle = paletteFor(bar.u, dynamicJitter, alphaMul);
+            ctx.fillRect(bx, drawY, drawW, rowHeight + 0.5);
+          }
+        }
+
+        // Render detached 2D glitch particles (diagonal voxel bursts, scanline slashes, RGB ghosts)
+        for (let i = 0; i < particles.length; i += 1) {
+          const p = particles[i];
+          const life = (tSec * p.speed + p.phase) % 1;
+          const pulse = Math.sin(life * Math.PI);
+          if (pulse < 0.14) continue;
+
+          // Quantized vertical glitch jump mixed with smooth diagonal velocity
+          const glitchStepY = (hash(i * 11 + step, step * 13) - 0.5) * (p.kind === 'voxel' ? 28 : 16);
+          const travel = (0.28 + 0.92 * life) * p.leadDist * (0.45 + 0.7 * midEnergy);
+          const waveBaseX = frontRatio * w;
+          let px: number;
+          if (mode === 'enter') {
+            px = p.isLead ? waveBaseX - travel : waveBaseX + bandWidth + travel * 0.75;
+          } else {
+            px = p.isLead
+              ? waveBaseX + bandWidth + travel
+              : waveBaseX - travel * 0.75 - p.w;
+          }
+          const py = p.y + p.velY * life * (0.4 + 0.8 * midEnergy) + glitchStepY * midEnergy;
+
+          if (px + p.w < -40 || px > w + 40 || py < -30 || py > h + 30) continue;
+          const drawW = p.kind === 'slash' ? p.w * (0.6 + 0.8 * pulse) : p.w * (0.75 + 0.4 * pulse);
+          const colorU = p.isLead ? 0.04 : 0.68;
+          const dynJ = (p.jitter + hash(i + step, step * 7) * 0.48) % 1;
+          const alpha = (0.42 + 0.58 * pulse) * (0.35 + 0.65 * midEnergy);
+
+          if (p.hasChroma && midEnergy > 0.2) {
+            ctx.fillStyle = `rgba(56, 189, 248, ${(alpha * 0.62).toFixed(2)})`;
+            ctx.fillRect(px - 6, py + 2, drawW, p.h);
+            ctx.fillStyle = `rgba(232, 121, 249, ${(alpha * 0.58).toFixed(2)})`;
+            ctx.fillRect(px + 6, py - 2, drawW, p.h);
+          }
+
+          ctx.fillStyle = paletteFor(colorU, dynJ, alpha);
+          ctx.fillRect(px, py, drawW, p.h);
+        }
+
+        // Random high-contrast scanline glitch tears slicing across the wave front
+        if (midEnergy > 0.12) {
+          for (let s = 0; s < 5; s += 1) {
+            const seed = hash(s * 31 + step, step * 19 + 7);
+            if (seed < 0.35) continue;
+            const sy = hash(step + s * 7, 503) * h;
+            const sw = 120 + hash(s * 13, step + 23) * 280;
+            const sx =
+              mode === 'enter'
+                ? frontRatio * w - sw * 0.45 + (seed - 0.5) * 140
+                : frontRatio * w + bandWidth - sw * 0.55 + (seed - 0.5) * 140;
+            ctx.fillStyle =
+              s % 2 === 0
+                ? `rgba(245, 208, 254, ${(0.55 * midEnergy).toFixed(2)})`
+                : `rgba(56, 189, 248, ${(0.48 * midEnergy).toFixed(2)})`;
+            ctx.fillRect(sx, sy, sw, 1.5 + (seed > 0.78 ? 1.5 : 0));
           }
         }
       };
@@ -511,8 +682,12 @@ export const OranoMenuOverlay: FC<OranoMenuOverlayProps> = ({
           canvas.style.opacity = '0';
           waveRafRef.current = 0;
           if (mode === 'enter') {
+            root.style.backdropFilter = 'blur(22px)';
+            root.style.setProperty('-webkit-backdrop-filter', 'blur(22px)');
             gsap.set(root, { opacity: 1, visibility: 'visible', pointerEvents: 'auto', clearProps: 'clipPath' });
           } else {
+            root.style.backdropFilter = 'none';
+            root.style.setProperty('-webkit-backdrop-filter', 'none');
             gsap.set(root, { opacity: 0, visibility: 'visible', pointerEvents: 'none', clipPath: 'inset(0 0 0 100%)' });
           }
         }
@@ -598,7 +773,7 @@ export const OranoMenuOverlay: FC<OranoMenuOverlayProps> = ({
         className="pointer-events-none opacity-0 fixed inset-0 z-[85] flex flex-col justify-between overflow-y-auto overscroll-contain px-4 pt-24 pb-8 focus:outline-none sm:px-6 lg:px-10"
         style={{
           background:
-            'radial-gradient(ellipse 80% 60% at 32% 52%, rgba(29, 78, 216, 0.22) 0%, rgba(5, 8, 22, 0.95) 56%, rgba(4, 6, 16, 0.985) 100%)',
+            'radial-gradient(ellipse 82% 64% at 32% 52%, rgba(18, 28, 68, 0.96) 0%, rgba(5, 8, 22, 0.985) 58%, rgba(4, 6, 16, 0.995) 100%)',
           willChange: 'clip-path, opacity',
         }}
         onClick={(e) => {
